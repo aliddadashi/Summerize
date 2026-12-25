@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ماشین حساب چهار عمل اصلی</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .2);
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5a3fc0;
+        }
+
+        .inputs {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        input {
+            width: 200px;
+            padding: 15px;
+            font-size: 20px;
+            text-align: center;
+            border-radius: 15px;
+            border: 2px solid #ddd;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #764ba2;
+        }
+
+        .buttons {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 14px 35px;
+            margin: 5px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+            color: white;
+            background: #667eea;
+            transition: .3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        .clear {
+            background: #e74c3c;
+        }
+
+
+        .result-box {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            border-right: 8px solid #764ba2;
+        }
+
+        .operation {
+            font-size: 22px;
+            color: #4b2ca3;
+            font-weight: bold;
+        }
+
+        .text-result {
+            margin-top: 10px;
+            font-size: 18px;
+        }
+
+        .status {
+            margin-top: 8px;
+            color: #008000;
+            font-weight: bold;
+        }
+
+
+        /* ساعت شنی */
+
+        .hourglass {
+            width: 400px;
+            max-width: 100%;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .row {
+            display: flex;
+            justify-content: center;
+            height: 22px;
+        }
+
+        .star {
+            font-size: 20px;
+            margin: 0 3px;
+            transition: .8s;
+        }
+
+
+        @media(max-width:500px) {
+
+            .hourglass {
+                width: 100%;
+            }
+
+            input {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h1>
+                ماشین حساب چهار عمل اصلی
+            </h1>
+
+
+            <div class="inputs">
+
+                <input id="num1" type="number" min="1" max="99" placeholder="عدد اول">
+
+
+                <input id="num2" type="number" min="1" max="99" placeholder="عدد دوم">
+
+            </div>
+
+
+            <div class="buttons">
+
+                <button onclick="calculate()">
+                    محاسبه
+                </button>
+
+                <button class="clear" onclick="clearAll()">
+                    پاک کردن
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>
+                نتایج
+            </h2>
+
+            <div id="results"></div>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>
+                ساعت شنی رنگی
+            </h2>
+
+            <div id="hourglass" class="hourglass"></div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <script>
+
+
+        const n1 = document.getElementById("num1");
+        const n2 = document.getElementById("num2");
+
+
+        function validateInput(input) {
+
+            if (input.value === "")
+                return;
+
+
+            let value = parseInt(input.value);
+
+
+            if (value < 1 || value > 99) {
+
+                input.value = "";
+                alert("فقط اعداد ۱ تا ۹۹ مجاز هستند");
+            }
+
+        }
+
+
+        n1.addEventListener("input", () => validateInput(n1));
+        n2.addEventListener("input", () => validateInput(n2));
+
+
+
+
+
+        const ones = [
+            "",
+            "یک",
+            "دو",
+            "سه",
+            "چهار",
+            "پنج",
+            "شش",
+            "هفت",
+            "هشت",
+            "نه"
+        ];
+
+
+        const teens = [
+            "ده",
+            "یازده",
+            "دوازده",
+            "سیزده",
+            "چهارده",
+            "پانزده",
+            "شانزده",
+            "هفده",
+            "هجده",
+            "نوزده"
+        ];
+
+
+        const tens = [
+            "",
+            "",
+            "بیست",
+            "سی",
+            "چهل",
+            "پنجاه",
+            "شصت",
+            "هفتاد",
+            "هشتاد",
+            "نود"
+        ];
+
+
+        const hundreds = [
+            "",
+            "صد",
+            "دویست",
+            "سیصد",
+            "چهارصد",
+            "پانصد",
+            "ششصد",
+            "هفتصد",
+            "هشتصد",
+            "نهصد"
+        ];
+
+
+        const scales = [
+            "",
+            "هزار",
+            "میلیون",
+            "میلیارد"
+        ];
+
+
+
+        function threeDigitToWord(num) {
+
+            let result = [];
+
+
+            let h = Math.floor(num / 100);
+            let r = num % 100;
+
+
+            if (h)
+                result.push(hundreds[h]);
+
+
+            if (r >= 10 && r < 20) {
+
+                result.push(teens[r - 10]);
+
+            } else {
+
+                let t = Math.floor(r / 10);
+                let o = r % 10;
+
+
+                if (t)
+                    result.push(tens[t]);
+
+                if (o)
+                    result.push(ones[o]);
+
+            }
+
+
+            return result.join(" و ");
+
+        }
+
+
+
+        function numberToWords(num) {
+
+            if (num === 0)
+                return "صفر";
+
+
+            if (num < 0)
+                return "منفی " + numberToWords(Math.abs(num));
+
+
+            let parts = [];
+
+            let index = 0;
+
+
+            while (num > 0) {
+
+                let chunk = num % 1000;
+
+
+                if (chunk) {
+
+                    let text = threeDigitToWord(chunk);
+
+
+                    if (scales[index])
+                        text += " " + scales[index];
+
+
+                    parts.unshift(text);
+
+                }
+
+
+                num = Math.floor(num / 1000);
+                index++;
+
+            }
+
+
+            return parts.join(" و ");
+
+        }
+
+
+
+
+        function decimalToWords(num) {
+
+            let fixed = num.toFixed(3);
+
+            fixed = fixed.replace(/0+$/, "");
+
+
+            let parts = fixed.split(".");
+
+
+            if (parts.length === 1)
+                return numberToWords(Number(parts[0]));
+
+
+            let decimal = parts[1];
+
+
+            return numberToWords(Number(parts[0])) +
+                " ممیز " +
+                numberToWords(Number(decimal)) +
+                " دهم";
+
+        }
+
+
+
+
+        function evenOdd(num) {
+
+            if (!Number.isInteger(num))
+                return "عدد اعشاری است";
+
+            return num % 2 === 0 ?
+                "عدد زوج است" :
+                "عدد فرد است";
+
+        }
+
+
+
+        function createResult(title, value) {
+
+            return `
+
+<div class="result-box">
+
+<div class="operation">
+${title}
+</div>
+
+<div class="text-result">
+نتیجه:
+${value}
+</div>
+
+<div class="text-result">
+${numberToWords(value)}
+</div>
+
+<div class="status">
+${evenOdd(value)}
+</div>
+
+</div>
+
+`;
+
+        }
+
+
+
+
+
+        function calculate() {
+
+            let a = Number(n1.value);
+            let b = Number(n2.value);
+
+
+            if (!a || !b) {
+
+                alert("لطفاً هر دو عدد را وارد کنید");
+
+                return;
+
+            }
+
+
+            let sum = a + b;
+            let sub = a - b;
+            let mul = a * b;
+            let div = a / b;
+
+
+            let html = "";
+
+
+            html += createResult(
+                `${a} + ${b} = ${sum}`,
+                sum
+            );
+
+
+            html += createResult(
+                `${a} - ${b} = ${sub}`,
+                sub
+            );
+
+
+            html += createResult(
+                `${a} × ${b} = ${mul}`,
+                mul
+            );
+
+
+            html += `
+
+<div class="result-box">
+
+<div class="operation">
+${a} ÷ ${b} = ${div.toFixed(3)}
+</div>
+
+<div class="text-result">
+${decimalToWords(div)}
+</div>
+
+<div class="status">
+${evenOdd(div)}
+</div>
+
+</div>
+
+`;
+
+
+            document.getElementById("results").innerHTML = html;
+
+        }
+
+
+
+
+
+        function clearAll() {
+
+            n1.value = "";
+            n2.value = "";
+
+            document.getElementById("results").innerHTML = "";
+
+        }
+
+
+
+
+
+        // ساخت ساعت شنی
+
+
+        function createHourglass() {
+
+            const hg = document.getElementById("hourglass");
+
+            hg.innerHTML = "";
+
+
+            let rows = 10;
+
+
+            for (let i = 0; i < rows; i++) {
+
+                let row = document.createElement("div");
+                row.className = "row";
+
+
+                let count = Math.round(
+                    2 + Math.abs(rows / 2 - i) * 4
+                );
+
+
+                for (let j = 0; j < count; j++) {
+
+                    let star = document.createElement("span");
+
+                    star.className = "star";
+                    star.innerHTML = "★";
+
+                    row.appendChild(star);
+
+                }
+
+
+                hg.appendChild(row);
+
+            }
+
+
+            for (let i = rows - 2; i >= 1; i--) {
+
+                let row = document.createElement("div");
+
+                row.className = "row";
+
+
+                let count = Math.round(
+                    2 + Math.abs(rows / 2 - i) * 4
+                );
+
+
+                for (let j = 0; j < count; j++) {
+
+                    let star = document.createElement("span");
+
+                    star.className = "star";
+                    star.innerHTML = "★";
+
+                    row.appendChild(star);
+
+                }
+
+
+                hg.appendChild(row);
+
+            }
+
+
+        }
+
+
+        createHourglass();
+
+
+
+        setInterval(() => {
+
+
+            document.querySelectorAll(".star")
+                .forEach(star => {
+
+
+                    let r = Math.floor(Math.random() * 256);
+                    let g = Math.floor(Math.random() * 256);
+                    let b = Math.floor(Math.random() * 256);
+
+
+                    star.style.color =
+                        `rgb(${r},${g},${b})`;
+
+
+                });
+
+
+        }, 1000);
+
+
+
+    </script>
+
+</body>
+
+</html>
